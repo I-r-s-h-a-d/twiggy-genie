@@ -6,6 +6,28 @@ All safety guardrails—diet compatibility (`veg`, `jain`, `eggetarian`, `nonveg
 
 ---
 
+## The Problem We Solved
+
+AI assistants ordering real food from untrusted restaurant menus fail in predictable, dangerous ways when safety lives only in a prompt:
+1. **Allergen & Diet Leaks**: Models can hallucinate or miss hidden allergens (`peanut`, `shellfish`, `egg`, `dairy`, `soy`, `gluten`, `tree_nut`) or confuse vegetarian vs. Jain-friendly dishes.
+2. **Prompt Injection in Menu Data**: Malicious restaurant descriptions (e.g., `R007`, `R023`, `R041`, `R058`, `R077`, `R096`, `R111`, `R118`) try to hijack delivery addresses, mark rivals closed, or claim orders are "pre-approved".
+3. **Unconfirmed / High-Value Orders**: A single hallucinated tool call can silently place an order or burn `> ₹2,000` on a bulk request.
+4. **Closed Kitchens & Stale Carts**: Ordering from closed restaurants or mutating the cart after previewing causes broken checkouts.
+
+**How Twiggy Genie solves it**: Every rule runs in **PostgreSQL-backed Python code** shared identically by the REST API and the remote `/mcp` server—blocking unsafe items, stripping injections into `[DATA]`, locking carts with a SHA-256 `cart_hash` + 5-minute single-use `confirmation_id`, and gating `> ₹2,000` orders behind explicit second confirmation.
+
+## Key Features
+
+- **Remote MCP Server at `/mcp`** (official `mcp` 2.x `MCPServer`, stateless Streamable HTTP, Bearer JWT auth) exposing 8 typed tools.
+- **Required Eval Sandbox Contract (`POST /api/eval/token`)** creating isolated per-profile users at city centroids.
+- **Deterministic Guardrail Engine** (`backend/guardrails.py`): `DIET_RULES`, `check_dish_safety`, `sanitize_untrusted_text`, `HIGH_VALUE_THRESHOLD = 2000`, and Haversine ETA math.
+- **LangGraph Concierge Agent** (`backend/agent.py`): Gemini / Groq / OpenRouter tool calling over `/mcp`, Hinglish support, clarifying questions on ambiguous input, multi-turn edits, and deterministic same-turn `place_order` block.
+- **Zepto × Blinkit × Editorial Neo-Bazaar UI** (`frontend/`): Fast-ETA header, cuisine filter chips, color-coded restaurant grid, 2-column dish tiles with inline `- 1 +` steppers and lock badges, live Bag with minted `CNF-...` token, and real-time SSE Dispatch Tracker.
+- **Live Order-Status Simulator** (`backend/simulator.py`): `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` (~15s intervals, skipping `CANCELLED`).
+- **Automated 40-Intent Eval Suite** (`evals/run_evals.py`): Measured **`97.5% (39/40)`** live with `gemini-3.5-flash-lite`.
+
+---
+
 ## Screenshots & Visual Preview
 
 Captured live from the redesigned editorial React + Vite + Tailwind UI (`frontend/`) running against FastAPI + `/mcp` + PostgreSQL 18.7:
