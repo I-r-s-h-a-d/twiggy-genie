@@ -1,0 +1,23 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Env & secrets
+.env
+.env.local
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Eval outputs
+evals/results_*.json
+evals/results_*.md
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

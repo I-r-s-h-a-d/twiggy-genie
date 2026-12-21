@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --paper: #f7f3ea;
+  --card: #fffdf8;
+  --ink: #1c1613;
+  --ink-soft: #5f5349;
+  --plum: #2b193d;
+  --plum-mid: #43235d;
+  --turmeric: #f9d423;
+  --lime: #d9f94e;
+  --coral: #ff4f1f;
+  --basil: #198754;
+  --rule: #ddd3c2;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image: radial-gradient(rgba(43, 25, 61, 0.045) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.025em;
+}
+
+.neo-card {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.neo-card-sm {
+  border: 1.5px solid var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.dotted-leader {
+  flex: 1;
+  border-bottom: 1.5px dotted #cbbda8;
+  margin: 0 8px 4px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbbda8;
+  border-radius: 999px;
+}
