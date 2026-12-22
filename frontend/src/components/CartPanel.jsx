@@ -1,14 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Clock, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 
 export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlace }) {
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [bump, setBump] = useState(false);
 
   const isEmpty = !cart || cart.empty || !cart.items?.length;
   const isHighValue = Boolean(cart?.requires_extra_confirmation || (cart?.total || 0) > 2000);
   const totalQty = isEmpty ? 0 : cart.items.reduce((sum, i) => sum + i.quantity, 0);
+
+  useEffect(() => {
+    if (totalQty > 0) {
+      setBump(true);
+      const t = setTimeout(() => setBump(false), 300);
+      return () => clearTimeout(t);
+    }
+  }, [totalQty, cart?.total]);
 
   const handlePreview = async () => {
     setBusy(true);
@@ -41,17 +50,32 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
   };
 
   return (
-    <div className="bg-[#FFFDF8] neo-card rounded-2xl overflow-hidden">
+    <div className="bg-[#FFFDF8] neo-card rounded-2xl overflow-hidden transition-all">
       {/* Bold Plum Header like Zepto Cart */}
       <div className="bg-[#2B193D] text-white px-4 py-3 border-b-2 border-[#1C1613] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#F9D423] text-[#1C1613] flex items-center justify-center">
+        <div className="flex items-center gap-2.5">
+          <div
+            className={`w-8 h-8 rounded-lg bg-[#F9D423] text-[#1C1613] flex items-center justify-center border border-[#1C1613] ${
+              bump ? 'animate-pop' : ''
+            }`}
+          >
             <ShoppingBag className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-editorial text-base font-bold leading-none">Your Bag</h3>
+            <h3 className="font-editorial text-base font-bold leading-none flex items-center gap-2">
+              Your Bag
+              {!isEmpty && (
+                <span
+                  className={`inline-flex items-center justify-center rounded-full bg-[#D9F94E] text-[#1C1613] font-mono text-[10px] font-extrabold px-1.5 min-w-[20px] h-5 ${
+                    bump ? 'animate-pop' : ''
+                  }`}
+                >
+                  {totalQty}
+                </span>
+              )}
+            </h3>
             <p className="font-mono text-[9px] text-[#D9F94E] uppercase tracking-wider mt-0.5">
-              {isEmpty ? 'Empty check' : `${totalQty} item${totalQty > 1 ? 's' : ''} queued`}
+              {isEmpty ? 'Empty check' : 'Ready to validate & lock'}
             </p>
           </div>
         </div>
@@ -62,7 +86,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
               setPreview(null);
               onClear();
             }}
-            className="text-white/70 hover:text-[#F9D423] transition cursor-pointer"
+            className="text-white/70 hover:text-[#F9D423] active:scale-90 transition cursor-pointer"
             title="Clear bag"
           >
             <Trash2 className="w-4 h-4" />
@@ -98,7 +122,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
             </div>
 
             {isHighValue && (
-              <div className="rounded-xl border-2 border-[#1C1613] bg-[#F9D423] px-3 py-2 text-[#1C1613] flex items-start gap-2">
+              <div className="rounded-xl border-2 border-[#1C1613] bg-[#F9D423] px-3 py-2 text-[#1C1613] flex items-start gap-2 animate-card">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-mono text-[10px] font-bold uppercase block">
@@ -114,7 +138,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
             {/* Perforated-style item list */}
             <div className="space-y-2.5 max-h-48 overflow-y-auto pr-0.5">
               {cart.items.map((item) => (
-                <div key={item.dish_id} className="space-y-1">
+                <div key={item.dish_id} className="space-y-1 animate-card">
                   <div className="flex items-baseline text-xs">
                     <span className="font-bold text-[#1C1613] truncate max-w-[65%]">
                       {item.name}
@@ -133,7 +157,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
                           setPreview(null);
                           onUpdateQty(item.dish_id, item.quantity - 1);
                         }}
-                        className="px-2 py-0.5 hover:bg-black/15 cursor-pointer"
+                        className="px-2 py-0.5 hover:bg-black/15 active:scale-90 transition cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -144,7 +168,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
                           setPreview(null);
                           onUpdateQty(item.dish_id, item.quantity + 1);
                         }}
-                        className="px-2 py-0.5 hover:bg-black/15 cursor-pointer"
+                        className="px-2 py-0.5 hover:bg-black/15 active:scale-90 transition cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -165,12 +189,14 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
               </div>
               <div className="flex justify-between text-sm font-bold text-[#1C1613] pt-1.5 border-t border-[#1C1613]">
                 <span>TO PAY</span>
-                <span>₹{cart.total}</span>
+                <span className={bump ? 'animate-pop inline-block text-[#FF4F1F]' : ''}>
+                  ₹{cart.total}
+                </span>
               </div>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-[#FF4F1F] bg-[#FF4F1F]/10 px-3 py-2 text-[11px] font-semibold text-[#A32B0B]">
+              <div className="rounded-xl border border-[#FF4F1F] bg-[#FF4F1F]/10 px-3 py-2 text-[11px] font-semibold text-[#A32B0B] animate-card">
                 {error}
               </div>
             )}
@@ -180,13 +206,13 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
                 type="button"
                 disabled={busy}
                 onClick={handlePreview}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1C1613] bg-[#FF4F1F] hover:bg-[#E03D11] text-white font-bold text-xs uppercase tracking-wider py-2.5 shadow-[2px_2px_0_#1C1613] transition cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1C1613] bg-[#FF4F1F] hover:bg-[#E03D11] active:translate-y-0.5 text-white font-bold text-xs uppercase tracking-wider py-2.5 shadow-[2px_2px_0_#1C1613] transition cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 {busy ? 'Locking Price…' : 'Preview & Mint Token'}
               </button>
             ) : (
-              <div className="rounded-xl border-2 border-[#1C1613] bg-[#D9F94E]/45 p-3 space-y-2.5">
+              <div className="rounded-xl border-2 border-[#1C1613] bg-[#D9F94E]/55 p-3 space-y-2.5 animate-card">
                 <div className="font-mono text-[10px] font-bold text-[#1C1613] truncate">
                   TOKEN: {preview.confirmation_id}
                 </div>
@@ -195,7 +221,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
                     type="button"
                     disabled={busy}
                     onClick={() => handleConfirm(preview.requires_extra_confirmation)}
-                    className={`flex-1 rounded-lg border-2 border-[#1C1613] py-2 font-mono text-[11px] font-bold uppercase text-white transition cursor-pointer ${
+                    className={`flex-1 rounded-lg border-2 border-[#1C1613] py-2 font-mono text-[11px] font-bold uppercase text-white active:scale-[0.98] transition cursor-pointer ${
                       preview.requires_extra_confirmation
                         ? 'bg-[#2B193D] hover:bg-black'
                         : 'bg-[#198754] hover:bg-[#146C43]'
@@ -208,7 +234,7 @@ export default function CartPanel({ cart, onUpdateQty, onClear, onPreviewAndPlac
                   <button
                     type="button"
                     onClick={() => setPreview(null)}
-                    className="rounded-lg border-2 border-[#1C1613] bg-white px-3 py-2 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                    className="rounded-lg border-2 border-[#1C1613] bg-white hover:bg-[#F7F3EA] px-3 py-2 font-mono text-[10px] font-bold uppercase cursor-pointer"
                   >
                     Edit
                   </button>

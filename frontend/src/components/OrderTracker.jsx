@@ -6,7 +6,7 @@ const STEPS = [
   { key: 'DELIVERED', code: '5', label: 'Delivered' },
 ];
 
-export default function OrderTracker({ order, onCancel }) {
+export default function OrderTracker({ order, recentOrders = [], onSelectOrder, onCancel }) {
   if (!order) {
     return (
       <div className="bg-[#FFFDF8] border-2 border-dashed border-[#CBBDA8] rounded-2xl p-4">
@@ -26,12 +26,23 @@ export default function OrderTracker({ order, onCancel }) {
   const isCancelled = order.status === 'CANCELLED';
   const currentIdx = STEPS.findIndex((s) => s.key === order.status);
   const canCancel = order.status === 'PLACED' || order.status === 'ACCEPTED';
+  const progressPct = isCancelled
+    ? 0
+    : order.status === 'DELIVERED'
+    ? 100
+    : Math.max(12, ((currentIdx + 1) / STEPS.length) * 100);
 
   return (
-    <div className="bg-[#FFFDF8] neo-card rounded-2xl overflow-hidden">
+    <div className="bg-[#FFFDF8] neo-card rounded-2xl overflow-hidden animate-card">
       <div className="px-4 py-3 bg-[#FFF0B3] border-b-2 border-[#1C1613] flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#2B193D]">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#2B193D] flex items-center gap-1.5">
+            {!isCancelled && order.status !== 'DELIVERED' && (
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF4F1F] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF4F1F]" />
+              </span>
+            )}
             Live Dispatch
           </p>
           <p className="font-mono text-xs font-bold text-[#1C1613] truncate">{order.order_id}</p>
@@ -42,6 +53,18 @@ export default function OrderTracker({ order, onCancel }) {
           </span>
         )}
       </div>
+
+      {/* Smooth live progress bar */}
+      {!isCancelled && (
+        <div className="h-2 w-full bg-[#EFE7D8] border-b border-[#1C1613]/15 overflow-hidden">
+          <div
+            className={`h-full transition-all duration-700 ease-out ${
+              order.status === 'DELIVERED' ? 'bg-[#198754]' : 'bg-[#FF4F1F]'
+            }`}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      )}
 
       <div className="p-4 space-y-3.5">
         {isCancelled ? (
@@ -56,18 +79,18 @@ export default function OrderTracker({ order, onCancel }) {
               return (
                 <li key={step.key} className="flex items-center gap-2.5">
                   <span
-                    className={`w-6 h-6 rounded-full border-1.5 border-[#1C1613] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 transition ${
+                    className={`w-6 h-6 rounded-full border-1.5 border-[#1C1613] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 transition-all duration-300 ${
                       done
                         ? 'bg-[#198754] text-white'
                         : active
-                        ? 'bg-[#FF4F1F] text-white'
+                        ? 'bg-[#FF4F1F] text-white scale-110 shadow-[0_0_0_3px_rgba(255,79,31,0.22)]'
                         : 'bg-[#F7F3EA] text-[#8E8073]'
                     }`}
                   >
                     {done ? '✓' : step.code}
                   </span>
                   <span
-                    className={`text-xs ${
+                    className={`text-xs transition-colors ${
                       done
                         ? 'text-[#198754] font-semibold'
                         : active
@@ -97,12 +120,37 @@ export default function OrderTracker({ order, onCancel }) {
             <button
               type="button"
               onClick={() => onCancel(order.order_id)}
-              className="rounded-lg border-1.5 border-[#1C1613] bg-white hover:bg-[#FF4F1F] hover:text-white font-mono text-[10px] font-bold uppercase px-2.5 py-1.5 transition cursor-pointer"
+              className="rounded-lg border-1.5 border-[#1C1613] bg-white hover:bg-[#FF4F1F] hover:text-white active:scale-95 font-mono text-[10px] font-bold uppercase px-2.5 py-1.5 transition cursor-pointer"
             >
               Cancel
             </button>
           )}
         </div>
+
+        {/* Interactive Recent Orders switcher */}
+        {recentOrders.length > 1 && (
+          <div className="pt-2 border-t border-[#E6DCCB]">
+            <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#7A6E63] mb-1.5">
+              Recent Orders
+            </p>
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+              {recentOrders.slice(0, 4).map((o) => (
+                <button
+                  key={o.order_id}
+                  type="button"
+                  onClick={() => onSelectOrder?.(o)}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[9px] font-bold whitespace-nowrap transition cursor-pointer ${
+                    o.order_id === order.order_id
+                      ? 'border-[#1C1613] bg-[#2B193D] text-[#D9F94E]'
+                      : 'border-[#DDD3C2] bg-[#F7F3EA] text-[#5F5349] hover:border-[#1C1613]'
+                  }`}
+                >
+                  {o.order_id.slice(-6)} · {o.status.slice(0, 6)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
