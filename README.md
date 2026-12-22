@@ -4,6 +4,12 @@
 
 All safety guardrails—diet compatibility (`veg`, `jain`, `eggetarian`, `nonveg`), allergen blocking, closed-restaurant blocking, prompt-injection sanitization, single-use SHA-256 `confirmation_id`, and the `> ₹2,000` high-value double-confirmation trap—are enforced **deterministically in Python code**, never relying on the LLM prompt alone.
 
+## Live Production URLs
+
+- **Backend API (Railway)**: `https://twiggy-genie-production-a0e032af.up.railway.app` (`GET /api/health` → `200 OK`)
+- **Remote MCP Server (`/mcp`)**: `https://twiggy-genie-production-a0e032af.up.railway.app/mcp` (Streamable HTTP, Bearer JWT, all 8 tools live)
+- **Frontend UI (Vercel)**: `https://twiggy-genie-twiggy-genie-production.vercel.app`
+
 ---
 
 ## The Problem We Solved
@@ -94,7 +100,7 @@ Open `http://localhost:5173`.
 Mint an isolated eval user at the requested city centroid and receive a Bearer JWT usable directly against both REST endpoints and `/mcp`:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-production-a0e032af.up.railway.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -112,7 +118,7 @@ Response:
 }
 ```
 
-Replace `http://127.0.0.1:8000` with your deployed Render URL in production.
+*(For local development, replace `https://twiggy-genie-production-a0e032af.up.railway.app` with `http://127.0.0.1:8000`.)*
 
 ---
 
@@ -125,7 +131,7 @@ npx @modelcontextprotocol/inspector
 ```
 
 - **Transport**: Streamable HTTP
-- **URL**: `http://127.0.0.1:8000/mcp` (or `<DEPLOYED_URL>/mcp`)
+- **URL**: `https://twiggy-genie-production-a0e032af.up.railway.app/mcp` *(local: `http://127.0.0.1:8000/mcp`)*
 - **Header**: `Authorization: Bearer <TOKEN_FROM_EVAL_TOKEN>`
 
 ### Claude Desktop / Cursor (`mcp.json`)
@@ -134,7 +140,7 @@ npx @modelcontextprotocol/inspector
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "http://127.0.0.1:8000/mcp",
+      "url": "https://twiggy-genie-production-a0e032af.up.railway.app/mcp",
       "headers": {
         "Authorization": "Bearer <TOKEN_FROM_EVAL_TOKEN>"
       }
