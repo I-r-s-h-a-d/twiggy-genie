@@ -8,7 +8,7 @@ All safety guardrails—diet compatibility (`veg`, `jain`, `eggetarian`, `nonveg
 
 - **Backend API (Railway)**: `https://twiggy-genie-production-a0e032af.up.railway.app` (`GET /api/health` → `200 OK`)
 - **Remote MCP Server (`/mcp`)**: `https://twiggy-genie-production-a0e032af.up.railway.app/mcp` (Streamable HTTP, Bearer JWT, all 8 tools live)
-- **Frontend UI (Vercel)**: `https://twiggy-genie-twiggy-genie-production.vercel.app`
+- **Frontend UI (Vercel)**: `https://twiggy-genie-theta-ten.vercel.app/`
 
 ---
 
